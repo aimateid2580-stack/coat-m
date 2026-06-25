@@ -253,20 +253,31 @@ main{
 </div>
 
 <div class="tabbar">
-  <button class="tab-btn active" id="tab-trouble" onclick="switchView('trouble')">
+  <button class="tab-btn active" id="tab-notice" onclick="switchView('notice')">
+    <span class="tab-icon">📢</span><span class="tab-label">전달사항</span>
+  </button>
+  <button class="tab-btn" id="tab-trouble" onclick="switchView('trouble')">
     <span class="tab-icon">⚠️</span><span class="tab-label">트러블 내역</span>
   </button>
   <button class="tab-btn" id="tab-calendar" onclick="switchView('calendar')">
     <span class="tab-icon">📆</span><span class="tab-label">근태/일정 달력</span>
   </button>
-  <button class="restore-btn" id="refreshTabBtn" onclick="manualRefresh()">
-    <span class="tab-icon">🔄</span><span class="tab-label">새로고침</span>
-  </button>
 </div>
 
 <main>
+  <!-- ════ NOTICE VIEW ════ -->
+  <div class="view active" id="view-notice">
+    <div class="search-panel">
+      <input type="text" class="m-input" id="notice-search" placeholder="🔍 전달지시자 검색" oninput="applyNoticeFilters()">
+      <input type="text" class="m-input" id="notice-keyword" placeholder="내용 키워드 검색" oninput="applyNoticeFilters()">
+    </div>
+
+    <div class="result-count" id="noticeResultCount">0건</div>
+    <div id="noticeList"></div>
+  </div>
+
   <!-- ════ TROUBLE VIEW ════ -->
-  <div class="view active" id="view-trouble">
+  <div class="view" id="view-trouble">
     <div class="search-panel">
       <input type="text" class="m-input" id="srch-product" placeholder="🔍 품명 검색" oninput="applyFilters()">
       <div class="search-row">
@@ -380,7 +391,8 @@ const FB_PATH = '코팅반_통합관리';
 let attData = [];
 let schData = [];
 let trData = [];
-let currentView = 'trouble';
+let noticeData = [];
+let currentView = 'notice';
 
 function getTodayKR(){
   return new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul'}).format(new Date());
@@ -396,8 +408,10 @@ function addDaysToDateStr(dateStr, days){
 // ════ VIEW SWITCH ════
 function switchView(v){
   currentView = v;
+  document.getElementById('view-notice').classList.toggle('active', v==='notice');
   document.getElementById('view-trouble').classList.toggle('active', v==='trouble');
   document.getElementById('view-calendar').classList.toggle('active', v==='calendar');
+  document.getElementById('tab-notice').classList.toggle('active', v==='notice');
   document.getElementById('tab-trouble').classList.toggle('active', v==='trouble');
   document.getElementById('tab-calendar').classList.toggle('active', v==='calendar');
 }
@@ -424,6 +438,7 @@ function renderAll(){
   document.getElementById('cnt-proc').textContent = trData.filter(r=>r.type==='공정').length;
   document.getElementById('cnt-total').textContent = trData.length;
   applyFilters();
+  applyNoticeFilters();
   renderSchedulePanels();
 }
 
@@ -440,6 +455,7 @@ function attachListener(){
       attData = data.att || [];
       schData = data.sch || [];
       trData = data.tr || [];
+      noticeData = data.notice || [];
     }
     const now = new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Seoul'}));
     const hh = String(now.getHours()).padStart(2,'0');
@@ -471,6 +487,7 @@ function refetchData(silent){
           attData = data.att || [];
           schData = data.sch || [];
           trData = data.tr || [];
+          noticeData = data.notice || [];
         }
         const now = new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Seoul'}));
         const hh = String(now.getHours()).padStart(2,'0');
@@ -560,6 +577,41 @@ function resetFilters(){
   document.getElementById('srch-unit').value = '';
   document.getElementById('srch-keyword').value = '';
   applyFilters();
+}
+
+// ════ NOTICE FILTERS ════
+function applyNoticeFilters(){
+  const searchIssuer = document.getElementById('notice-search').value.toLowerCase();
+  const searchKeyword = document.getElementById('notice-keyword').value.toLowerCase();
+  
+  const filtered = noticeData.filter(r => {
+    const issuerMatch = (r.issuer || '').toLowerCase().includes(searchIssuer);
+    const keywordMatch = (r.content || '').toLowerCase().includes(searchKeyword);
+    return issuerMatch && keywordMatch;
+  });
+  
+  document.getElementById('noticeResultCount').textContent = `${filtered.length}건`;
+  renderNoticeList(filtered);
+}
+
+function renderNoticeList(list){
+  const el = document.getElementById('noticeList');
+  if(!list.length){
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div>등록된 전달사항이 없습니다.</div>`;
+    return;
+  }
+  const sorted = [...list].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  el.innerHTML = sorted.map(r => `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📢 ${r.issuer || '미지정'}</div>
+          <div class="card-date">${r.date || ''}</div>
+        </div>
+      </div>
+      <div class="card-content">${(r.content || '').replace(/\n/g, '<br>')}</div>
+    </div>
+  `).join('');
 }
 
 function renderTroubleList(list){
