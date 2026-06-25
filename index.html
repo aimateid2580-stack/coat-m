@@ -602,14 +602,18 @@ function renderNoticeList(list){
   }
   const sorted = [...list].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   el.innerHTML = sorted.map(r => `
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">📢 ${r.issuer || '미지정'}</div>
-          <div class="card-date">${r.date || ''}</div>
-        </div>
+    <div class="tr-card">
+      <div class="tr-top">
+        <span class="tr-date">${r.date || ''}</span>
       </div>
-      <div class="card-content">${(r.content || '').replace(/\n/g, '<br>')}</div>
+      <div class="tr-block">
+        <div class="tr-label">전달지시자</div>
+        <div class="tr-text">${r.issuer || '미지정'}</div>
+      </div>
+      <div class="tr-block">
+        <div class="tr-label">내용</div>
+        <div class="tr-text">${(r.content || '').replace(/\n/g, '<br>')}</div>
+      </div>
     </div>
   `).join('');
 }
