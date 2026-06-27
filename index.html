@@ -268,7 +268,10 @@ main{
   <!-- ════ NOTICE VIEW ════ -->
   <div class="view active" id="view-notice">
     <div class="search-panel">
-      <input type="text" class="m-input" id="notice-keyword" placeholder="키워드 검색 (다중: 코팅&밸브&세척)" oninput="applyNoticeFilters()">
+      <div class="search-row">
+        <input type="text" class="m-input" id="notice-keyword" placeholder="키워드 검색 (다중: 코팅&밸브&세척)" oninput="applyNoticeFilters()">
+        <button class="reset-btn" onclick="resetNoticeFilters()">검색 초기화</button>
+      </div>
     </div>
 
     <div class="result-count" id="noticeResultCount">0건</div>
