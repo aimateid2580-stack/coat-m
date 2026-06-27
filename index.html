@@ -268,8 +268,7 @@ main{
   <!-- ════ NOTICE VIEW ════ -->
   <div class="view active" id="view-notice">
     <div class="search-panel">
-      <input type="text" class="m-input" id="notice-search" placeholder="🔍 전달지시자 검색" oninput="applyNoticeFilters()">
-      <input type="text" class="m-input" id="notice-keyword" placeholder="내용 키워드 검색" oninput="applyNoticeFilters()">
+      <input type="text" class="m-input" id="notice-keyword" placeholder="키워드 검색 (다중: 코팅&밸브&세척)" oninput="applyNoticeFilters()">
     </div>
 
     <div class="result-count" id="noticeResultCount">0건</div>
@@ -581,17 +580,22 @@ function resetFilters(){
 
 // ════ NOTICE FILTERS ════
 function applyNoticeFilters(){
-  const searchIssuer = document.getElementById('notice-search').value.toLowerCase();
   const searchKeyword = document.getElementById('notice-keyword').value.toLowerCase();
-  
+  const keywords = searchKeyword.split('&').map(k => k.trim()).filter(k => k.length > 0);
+
   const filtered = noticeData.filter(r => {
-    const issuerMatch = (r.issuer || '').toLowerCase().includes(searchIssuer);
-    const keywordMatch = (r.content || '').toLowerCase().includes(searchKeyword);
-    return issuerMatch && keywordMatch;
+    if(!keywords.length) return true;
+    const searchText = ((r.date || '') + ' ' + (r.shift || '') + ' ' + (r.content || '')).toLowerCase();
+    return keywords.every(k => searchText.includes(k));
   });
   
   document.getElementById('noticeResultCount').textContent = `${filtered.length}건`;
   renderNoticeList(filtered);
+}
+
+function resetNoticeFilters(){
+  document.getElementById('notice-keyword').value = '';
+  applyNoticeFilters();
 }
 
 function renderNoticeList(list){
@@ -605,10 +609,7 @@ function renderNoticeList(list){
     <div class="tr-card">
       <div class="tr-top">
         <span class="tr-date">${r.date || ''}</span>
-      </div>
-      <div class="tr-block">
-        <div class="tr-label">전달지시자</div>
-        <div class="tr-text">${r.issuer || '미지정'}</div>
+        <span class="tr-unit" style="font-weight:600; color: var(--text2);">${r.shift || ''}</span>
       </div>
       <div class="tr-block">
         <div class="tr-label">내용</div>
