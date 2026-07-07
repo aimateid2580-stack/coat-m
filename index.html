@@ -557,12 +557,25 @@ function applyFilters(){
   const sp = document.getElementById('srch-product').value.toLowerCase();
   const su = document.getElementById('srch-unit').value;
   const sk = document.getElementById('srch-keyword').value.toLowerCase();
-  const filtered = trData.filter(r=>{
+  const hasFilter = !!(sp || su || sk);
+
+  let filtered = trData.filter(r=>{
     if(sp && !(r.product||'').toLowerCase().includes(sp)) return false;
     if(su && r.unit !== su) return false;
     if(sk && !(r.trouble||'').toLowerCase().includes(sk) && !(r.action||'').toLowerCase().includes(sk)) return false;
     return true;
   });
+
+  if(!hasFilter){
+    // 검색 조건이 없으면 초기 로딩 부담을 줄이기 위해 어제 날짜 기록만 우선 표시
+    const yesterday = addDaysToDateStr(getTodayKR(), -1);
+    filtered = filtered.filter(r => r.date === yesterday);
+    renderTroubleList(filtered);
+    document.getElementById('resultCount').textContent =
+      `어제(${yesterday}) ${filtered.length}건 표시 중 / 전체 ${trData.length}건 (검색 시 전체 기록에서 조회)`;
+    return;
+  }
+
   renderTroubleList(filtered);
   document.getElementById('resultCount').textContent =
     filtered.length === trData.length ? `전체 ${trData.length}건` : `${filtered.length}건 / 전체 ${trData.length}건`;
@@ -580,12 +593,21 @@ function applyNoticeFilters(){
   const searchKeyword = document.getElementById('notice-keyword').value.toLowerCase();
   const keywords = searchKeyword.split('&').map(k => k.trim()).filter(k => k.length > 0);
 
+  if(!keywords.length){
+    // 검색어가 없으면 초기 로딩 부담을 줄이기 위해 어제 날짜 전달사항만 우선 표시
+    const yesterday = addDaysToDateStr(getTodayKR(), -1);
+    const filtered = noticeData.filter(r => r.date === yesterday);
+    document.getElementById('noticeResultCount').textContent =
+      `어제(${yesterday}) ${filtered.length}건 표시 중 / 전체 ${noticeData.length}건 (검색 시 전체 기록에서 조회)`;
+    renderNoticeList(filtered);
+    return;
+  }
+
   const filtered = noticeData.filter(r => {
-    if(!keywords.length) return true;
     const searchText = ((r.date || '') + ' ' + (r.shift || '') + ' ' + (r.content || '')).toLowerCase();
     return keywords.every(k => searchText.includes(k));
   });
-  
+
   document.getElementById('noticeResultCount').textContent = `${filtered.length}건`;
   renderNoticeList(filtered);
 }
