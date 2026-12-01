@@ -322,7 +322,15 @@ main{
   .cal-grid.swipe-next,.cal-grid.swipe-prev{animation:none;}
 }
 .cal-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
-.cal-title{font-size:15.5px; font-weight:800; letter-spacing:-.4px; color:var(--text);}
+.cal-title{font-size:15.5px; font-weight:800; letter-spacing:-.4px; color:var(--text);
+  display:flex; align-items:center; justify-content:center; gap:7px; min-width:0;}
+.cal-title #calTitle{white-space:nowrap;}
+.cal-shift-hint{
+  display:inline-flex; align-items:center; gap:3px;
+  font-size:9px; font-weight:700; letter-spacing:-.2px; color:var(--text3);
+  white-space:nowrap;
+}
+@media (max-width:359px){.cal-shift-hint{display:none;}}
 .cal-nav{
   width:34px; height:34px; border-radius:11px; flex-shrink:0;
   border:1px solid var(--border); background:#fff; color:var(--text2);
@@ -367,6 +375,19 @@ td:active .cal-day{background:var(--surface2);}
 }
 .cal-dot-row{display:flex; gap:2px; justify-content:center; min-height:5px; align-items:center;}
 .cal-dot{width:4.5px; height:4.5px; border-radius:50%; flex-shrink:0;}
+
+/* ── 내 근무 패턴 (2조 2교대: 주·야·휴) ── */
+.cal-sub{display:flex; align-items:center; justify-content:center; gap:3px; min-height:12px;}
+.shift-chip{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:13px; height:12px; padding:0 2.5px; border-radius:4px;
+  font-size:8.5px; font-weight:800; line-height:1; letter-spacing:-.2px;
+  flex-shrink:0;
+}
+.shift-chip.sh-ju{background:rgba(245,158,11,.17); color:#b45309;}
+.shift-chip.sh-ya{background:rgba(79,70,229,.14); color:#4338ca;}
+.shift-chip.sh-hu{background:rgba(100,116,139,.10); color:#7c8798; font-weight:700;}
+.shift-chip.other{opacity:.42;}
 
 /* ═══════════ TOP TAB BAR (헤더 바로 아래 고정) ═══════════ */
 .topbar{
@@ -533,7 +554,7 @@ td:active .cal-day{background:var(--surface2);}
     <div class="cal-panel card">
       <div class="cal-header">
         <button class="cal-nav" onclick="calMove(-1)" aria-label="이전 달">‹</button>
-        <div class="cal-title" id="calTitle"></div>
+        <div class="cal-title"><span id="calTitle"></span><span class="cal-shift-hint">내 근무<b class="shift-chip sh-ju">주</b><b class="shift-chip sh-ya">야</b><b class="shift-chip sh-hu">휴</b></span></div>
         <button class="cal-nav" onclick="calMove(1)" aria-label="다음 달">›</button>
       </div>
       <div class="cal-legend">
@@ -892,6 +913,19 @@ function dateToStr(y, m, d){
   return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 }
 
+// ── 내 2조 2교대 근무 패턴 ──
+// 기준일 2026-11-19(휴무 1일차)부터 12일 주기로 휴2 → 주4 → 휴2 → 야4.
+// UTC 날짜 차이로 계산해 서머타임·시간대 영향을 받지 않게 한다.
+const SHIFT_CYCLE = ['휴','휴','주','주','주','주','휴','휴','야','야','야','야'];
+const SHIFT_BASE  = Date.UTC(2026, 10, 19);
+const SHIFT_CLS   = {'주':'ju', '야':'ya', '휴':'hu'};
+function shiftForDate(dateStr){
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  const diff  = Math.round((Date.UTC(y, m-1, d) - SHIFT_BASE) / 86400000);
+  const label = SHIFT_CYCLE[((diff % 12) + 12) % 12];
+  return {label, cls: SHIFT_CLS[label]};
+}
+
 // ── 이벤트 HTML 생성 ──
 function buildEventsHtml(att, sch){
   let html = '';
@@ -1147,10 +1181,15 @@ function renderCalendar(){
       dots = `<div class="cal-dot-row">${colors.slice(0,3).map(c=>`<div class="cal-dot" style="background:${c};"></div>`).join('')}</div>`;
     }
 
+    // 내 근무 패턴 (주·야·휴)
+    const sh = shiftForDate(dateStr);
+    const shOther = cls.includes('other-month') ? ' other' : '';
+    const shift = `<span class="shift-chip sh-${sh.cls}${shOther}">${sh.label}</span>`;
+
     rows += `<td onclick="selectCalDate('${dateStr}')">
       <div class="cal-cell">
         <div class="cal-day ${cls.trim()}">${dayNum}</div>
-        ${dots}
+        <div class="cal-sub">${shift}${dots}</div>
       </div>
     </td>`;
   }
