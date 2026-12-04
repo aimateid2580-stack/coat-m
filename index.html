@@ -436,6 +436,95 @@ td:active .cal-day{background:var(--surface2);}
   animation:toastIn .2s ease;
 }
 @keyframes toastIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+/* ═══════════ 일정 추가 버튼 ═══════════ */
+.sch-toolbar{display:flex; margin-bottom:10px;}
+.btn-add-sch{
+  flex:1; min-height:46px; padding:0 14px; border:0; border-radius:14px;
+  background:linear-gradient(135deg,var(--indigo) 0%,var(--cobalt) 100%);
+  color:#fff; font-family:inherit; font-size:14px; font-weight:800; letter-spacing:-.2px;
+  display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer;
+  box-shadow:0 8px 18px -12px rgba(79,70,229,.9), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn-add-sch svg{width:17px; height:17px; flex-shrink:0; display:block;}
+.btn-add-sch:active{transform:scale(.988); filter:brightness(.97);}
+
+/* ═══════════ 일정 등록 바텀시트 ═══════════ */
+.sheet-bg{
+  position:fixed; inset:0; z-index:9000; display:none;
+  align-items:flex-end; justify-content:center;
+  background:rgba(15,23,42,.48);
+  -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+}
+.sheet-bg.open{display:flex; animation:sheetFade .18s ease;}
+@keyframes sheetFade{from{opacity:0;} to{opacity:1;}}
+.sheet{
+  width:100%; max-width:520px;
+  max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px);
+  background:#fff; border-radius:20px 20px 0 0;
+  padding:8px 16px calc(14px + env(safe-area-inset-bottom));
+  display:flex; flex-direction:column;
+  box-shadow:0 -14px 44px -14px rgba(15,23,42,.55);
+  animation:sheetUp .24s cubic-bezier(.2,.8,.25,1);
+}
+@keyframes sheetUp{from{transform:translateY(20px); opacity:.55;} to{transform:none; opacity:1;}}
+@media (prefers-reduced-motion: reduce){
+  .sheet-bg.open,.sheet{animation:none;}
+}
+.sheet-grip{width:38px; height:4px; border-radius:999px; background:#dfe3ee; margin:0 auto 10px; flex-shrink:0;}
+.sheet-head{display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-shrink:0;}
+.sheet-title{font-size:16px; font-weight:800; letter-spacing:-.4px; color:var(--text);}
+.sheet-title span{font-size:11px; font-weight:700; color:var(--text3); letter-spacing:-.2px; margin-left:6px;}
+.sheet-close{
+  margin-left:auto; width:30px; height:30px; border-radius:50%; border:0;
+  background:var(--surface2); color:var(--text2); font-size:13px; font-family:inherit; line-height:1;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
+}
+.sheet-close:active{background:var(--border2);}
+.sheet-body{
+  display:flex; flex-direction:column; gap:12px;
+  overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px;
+}
+.fm-row{display:flex; flex-direction:column; gap:6px; min-width:0;}
+.fm-label{font-size:11.5px; font-weight:800; letter-spacing:-.1px; color:var(--text2);}
+.fm-label b{color:var(--indigo); font-weight:800; margin-left:1px;}
+.fm-input{
+  width:100%; min-height:46px; padding:11px 12px; display:block;
+  border:1px solid var(--border2); border-radius:12px; background:var(--surface2);
+  font-family:inherit; font-size:16px; font-weight:500; color:var(--text);
+  outline:none; line-height:1.4;
+}
+.fm-input::placeholder{color:#a7afc2; font-size:15px; font-weight:400;}
+.fm-input:focus{border-color:var(--indigo); background:#fff; box-shadow:0 0 0 3px var(--indigo-dim);}
+.fm-input.invalid{border-color:#f43f5e; background:#fff6f8; box-shadow:0 0 0 3px rgba(244,63,94,.13);}
+.fm-input[type="date"]{min-height:46px; display:flex; align-items:center;}
+.fm-select{
+  width:100%; min-height:46px; padding:0 38px 0 12px; display:block;
+  border:1px solid var(--border2); border-radius:12px;
+  background:var(--surface2) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%238a93a8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 13px center;
+  font-family:inherit; font-size:16px; font-weight:600; color:var(--text);
+  appearance:none; -webkit-appearance:none; outline:none;
+}
+.fm-select:focus{border-color:var(--indigo); background-color:#fff; box-shadow:0 0 0 3px var(--indigo-dim);}
+.fm-select.invalid{border-color:#f43f5e; background-color:#fff6f8; box-shadow:0 0 0 3px rgba(244,63,94,.13);}
+.fm-select:invalid, .fm-select.is-empty{color:#a7afc2; font-weight:500;}
+.sheet-foot{
+  display:flex; gap:8px; margin-top:14px; padding-top:12px;
+  border-top:1px solid var(--border); flex-shrink:0;
+}
+.btn-sheet-cancel{
+  flex:0 0 34%; min-height:48px; border-radius:13px; border:1px solid var(--border2);
+  background:#fff; color:var(--text2); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer;
+}
+.btn-sheet-cancel:active{background:var(--surface2);}
+.btn-sheet-submit{
+  flex:1; min-height:48px; border:0; border-radius:13px;
+  background:linear-gradient(135deg,var(--indigo) 0%,var(--cobalt) 100%); color:#fff;
+  font-family:inherit; font-size:14.5px; font-weight:800; letter-spacing:-.2px; cursor:pointer;
+  box-shadow:0 8px 18px -12px rgba(79,70,229,.9);
+}
+.btn-sheet-submit:disabled{opacity:.6; box-shadow:none; cursor:default;}
+.btn-sheet-submit:active:not(:disabled){filter:brightness(.97);}
 </style>
 </head>
 <body>
@@ -572,6 +661,14 @@ td:active .cal-day{background:var(--surface2);}
       </table>
     </div>
 
+    <!-- 일정 추가 (달력 바로 아래 · 한 손으로 닿는 위치) -->
+    <div class="sch-toolbar">
+      <button class="btn-add-sch" id="btnAddSch" onclick="openSchSheet()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        일정 추가
+      </button>
+    </div>
+
     <!-- 기본 모드: 오늘 + 내일 (달력 바로 아래) -->
     <div id="mode-default">
       <div class="schedule-card is-today">
@@ -608,6 +705,45 @@ td:active .cal-day{background:var(--surface2);}
 </main>
 
 <div id="toast-wrap"></div>
+
+<!-- ════ 일정 등록 바텀시트 ════ -->
+<div class="sheet-bg" id="schSheetBg" onclick="if(event.target===this)closeSchSheet()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="schSheetTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="sheet-title" id="schSheetTitle">일정 추가<span>코팅반 공용 일정</span></div>
+      <button class="sheet-close" onclick="closeSchSheet()" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="fm-row">
+        <label class="fm-label" for="schName">이름 <b>*</b></label>
+        <input type="text" class="fm-input" id="schName" maxlength="60" autocomplete="off" placeholder="대상자">
+      </div>
+      <div class="fm-row">
+        <label class="fm-label" for="schDate">날짜 <b>*</b></label>
+        <input type="date" class="fm-input" id="schDate" autocomplete="off">
+      </div>
+      <div class="fm-row">
+        <label class="fm-label" for="schCategory">카테고리 <b>*</b></label>
+        <select class="fm-select is-empty" id="schCategory" onchange="syncSchCatStyle()">
+          <option value="">선택</option>
+          <option value="교육">교육</option>
+          <option value="면담">면담</option>
+          <option value="일정">일정</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="fm-row">
+        <label class="fm-label" for="schContent">내용</label>
+        <input type="text" class="fm-input" id="schContent" maxlength="120" autocomplete="off" placeholder="일정 내용 입력">
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn-sheet-cancel" onclick="closeSchSheet()">취소</button>
+      <button class="btn-sheet-submit" id="schSubmitBtn" onclick="submitSch()">+ 추가</button>
+    </div>
+  </div>
+</div>
 
 <!-- Firebase: 데스크탑 코팅반_통합관리.html과 동일한 데이터를 실시간으로 읽어옵니다 (읽기전용) -->
 <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
@@ -1206,6 +1342,123 @@ function selectCalDate(dateStr){
   startAutoReset(); // 10분 타이머 (재선택 시 리셋)
   // 화면 강제 스크롤 없음 — 달력이 맨 위에 있어 일정 영역이 바뀌어도 달력은 제자리에 있다.
 }
+
+// ════ 일정 추가 (Firebase `코팅반_통합관리/sch` 에 안전하게 추가) ════
+// PC 코팅반_통합관리.html `📅 일정 등록` 과 같은 양식·같은 필드 순서:
+// 이름(대상자) → 날짜 → 카테고리(선택/교육/면담/일정/기타) → 내용
+let schSaving = false;
+
+function syncSchCatStyle(){
+  const sel = document.getElementById('schCategory');
+  sel.classList.toggle('is-empty', !sel.value);
+}
+
+function openSchSheet(){
+  if(schSaving) return;
+  document.getElementById('schName').value = '';
+  document.getElementById('schDate').value = calSelected || getTodayKR();
+  const sel = document.getElementById('schCategory');
+  sel.value = '';
+  syncSchCatStyle();
+  document.getElementById('schContent').value = '';
+  clearSchInvalid();
+  document.getElementById('schSheetBg').classList.add('open');
+  document.body.style.overflow = 'hidden';   // 뒤 배경 스크롤 잠금
+}
+
+function closeSchSheet(force){
+  if(schSaving && !force) return;            // 저장 중에는 닫기 무시
+  document.getElementById('schSheetBg').classList.remove('open');
+  document.body.style.overflow = '';
+  const submit = document.getElementById('schSubmitBtn');
+  if(submit) submit.blur();
+}
+
+function clearSchInvalid(){
+  ['schName', 'schDate', 'schCategory'].forEach(id=>{
+    document.getElementById(id).classList.remove('invalid');
+  });
+}
+
+function setSchSaving(on){
+  schSaving = on;
+  const btn = document.getElementById('schSubmitBtn');
+  btn.disabled = on;
+  btn.textContent = on ? '등록 중…' : '+ 추가';
+  btn.setAttribute('aria-busy', on ? 'true' : 'false');
+}
+
+function jumpToCalDate(dateStr){
+  const [y, m] = String(dateStr).split('-').map(Number);
+  if(y && m){ calYear = y; calMonth = m - 1; }   // 다른 달이면 그 달로 이동
+  calSelected = dateStr;
+  renderCalendar();
+  showSelectedMode(dateStr);
+  startAutoReset();
+}
+
+function submitSch(){
+  if(schSaving) return;                       // 중복 클릭 방지
+  clearSchInvalid();
+
+  const name    = (document.getElementById('schName').value || '').trim();
+  const date    = (document.getElementById('schDate').value || '').trim();
+  const category = (document.getElementById('schCategory').value || '').trim();
+  const content = (document.getElementById('schContent').value || '').trim();
+
+  // PC와 같은 필수 항목: 이름 · 날짜 · 카테고리
+  if(!name){
+    document.getElementById('schName').classList.add('invalid');
+    showToast('이름을 입력해 주세요');
+    document.getElementById('schName').focus();
+    return;
+  }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){
+    document.getElementById('schDate').classList.add('invalid');
+    showToast('날짜를 선택해 주세요');
+    return;
+  }
+  if(!category){
+    document.getElementById('schCategory').classList.add('invalid');
+    showToast('카테고리를 선택해 주세요');
+    return;
+  }
+
+  // PC 페이지(`코팅반_통합관리.html`)의 sch 구조와 동일: {id, name, date, category, content}
+  const item = { id: Date.now(), name, date, category, content };
+  setSchSaving(true);
+
+  // att·tr·notice 는 건드리지 않고 sch 경로만 트랜잭션으로 추가한다.
+  fbDB.ref(FB_PATH + '/sch').transaction(function(cur){
+    const list = Array.isArray(cur)
+      ? cur.slice()
+      : (cur && typeof cur === 'object' ? Object.values(cur).filter(Boolean) : []);
+    list.push(item);
+    return list;
+  }, function(error, committed, snapshot){
+    setSchSaving(false);
+
+    if(error || !committed){
+      console.error('일정 저장 실패:', error || 'transaction aborted');
+      showToast('일정 등록에 실패했습니다 · 잠시 후 다시 시도해 주세요');
+      return;   // 시트는 열린 채로 두어 재시도할 수 있게 한다
+    }
+
+    // 실시간 리스너가 도착하기 전 깜빡임 방지 (같은 id는 중복 추가하지 않음)
+    if(!schData.some(e => String(e.id) === String(item.id))){
+      schData = schData.concat([item]);
+    }
+    closeSchSheet(true);
+    showToast('일정이 등록되었습니다');
+    jumpToCalDate(date);       // 달력 점 표시 + 해당 날짜 일정 패널 즉시 반영
+  });
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && document.getElementById('schSheetBg').classList.contains('open')){
+    closeSchSheet();
+  }
+});
 
 // 아이폰 PWA(홈 화면 추가)는 백그라운드에 있다가 복귀해도 페이지가 새로고침되지 않는 경우가 있고,
 // 오래 백그라운드에 있으면 실시간 연결(웹소켓)이 끊길 수 있음 -> 화면이 다시 보일 때마다 조용히 강제 재동기화
