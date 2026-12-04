@@ -292,6 +292,10 @@ main{
   background:var(--surface2); border:1px dashed var(--border2);
   border-radius:8px; padding:7px; text-align:center;
 }
+.ev-range{
+  font-size:10px; font-weight:800; color:#be185d; white-space:nowrap;
+  margin-left:2px;
+}
 .sc-foot{
   display:flex; align-items:center; gap:8px; margin-top:8px;
   padding-top:7px; border-top:1px solid var(--border);
@@ -437,17 +441,31 @@ td:active .cal-day{background:var(--surface2);}
 }
 @keyframes toastIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
 
-/* ═══════════ 일정 추가 버튼 ═══════════ */
-.sch-toolbar{display:flex; margin-bottom:10px;}
+/* ═══════════ 근태/연차 · 일정 추가 버튼 (2열) ═══════════ */
+.sch-toolbar{display:flex; gap:8px; margin-bottom:10px;}
+.btn-add-att,
 .btn-add-sch{
-  flex:1; min-height:46px; padding:0 14px; border:0; border-radius:14px;
+  flex:1 1 0; min-width:0; min-height:46px; padding:0 10px; border:0; border-radius:14px;
+  color:#fff; font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.3px;
+  display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;
+  white-space:nowrap;
+}
+.btn-add-att svg,
+.btn-add-sch svg{width:16px; height:16px; flex-shrink:0; display:block;}
+.btn-add-sch{
   background:linear-gradient(135deg,var(--indigo) 0%,var(--cobalt) 100%);
-  color:#fff; font-family:inherit; font-size:14px; font-weight:800; letter-spacing:-.2px;
-  display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer;
   box-shadow:0 8px 18px -12px rgba(79,70,229,.9), inset 0 1px 0 rgba(255,255,255,.18);
 }
-.btn-add-sch svg{width:17px; height:17px; flex-shrink:0; display:block;}
+.btn-add-att{
+  background:linear-gradient(135deg,#ec4899 0%,#f43f5e 100%);
+  box-shadow:0 8px 18px -12px rgba(236,72,153,.95), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.btn-add-att:active,
 .btn-add-sch:active{transform:scale(.988); filter:brightness(.97);}
+@media (max-width:359px){
+  .btn-add-att,.btn-add-sch{font-size:12.5px; gap:4px; padding:0 6px;}
+  .btn-add-att svg,.btn-add-sch svg{width:14px; height:14px;}
+}
 
 /* ═══════════ 일정 등록 바텀시트 ═══════════ */
 .sheet-bg{
@@ -486,6 +504,9 @@ td:active .cal-day{background:var(--surface2);}
   overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px;
 }
 .fm-row{display:flex; flex-direction:column; gap:6px; min-width:0;}
+.fm-row.is-hidden{display:none;}
+.fm-row.appear{animation:fmAppear .18s ease;}
+@keyframes fmAppear{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
 .fm-label{font-size:11.5px; font-weight:800; letter-spacing:-.1px; color:var(--text2);}
 .fm-label b{color:var(--indigo); font-weight:800; margin-left:1px;}
 .fm-input{
@@ -525,6 +546,12 @@ td:active .cal-day{background:var(--surface2);}
 }
 .btn-sheet-submit:disabled{opacity:.6; box-shadow:none; cursor:default;}
 .btn-sheet-submit:active:not(:disabled){filter:brightness(.97);}
+/* 근태/연차 시트는 로즈 포인트 */
+#attSheetBg .fm-label b{color:#db2777;}
+#attSheetBg .fm-input:focus,
+#attSheetBg .fm-select:focus{border-color:#ec4899; box-shadow:0 0 0 3px rgba(236,72,153,.12);}
+.btn-sheet-submit.is-att{background:linear-gradient(135deg,#ec4899 0%,#f43f5e 100%); box-shadow:0 8px 18px -12px rgba(236,72,153,.95);}
+.sheet-title.is-att{color:#be185d;}
 </style>
 </head>
 <body>
@@ -661,8 +688,12 @@ td:active .cal-day{background:var(--surface2);}
       </table>
     </div>
 
-    <!-- 일정 추가 (달력 바로 아래 · 한 손으로 닿는 위치) -->
+    <!-- 근태/연차 · 일정 추가 (달력 바로 아래 · 2열 · 한 손으로 닿는 위치) -->
     <div class="sch-toolbar">
+      <button class="btn-add-att" id="btnAddAtt" onclick="openAttSheet()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        연차/근태
+      </button>
       <button class="btn-add-sch" id="btnAddSch" onclick="openSchSheet()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
         일정 추가
@@ -741,6 +772,51 @@ td:active .cal-day{background:var(--surface2);}
     <div class="sheet-foot">
       <button class="btn-sheet-cancel" onclick="closeSchSheet()">취소</button>
       <button class="btn-sheet-submit" id="schSubmitBtn" onclick="submitSch()">+ 추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ 근태/연차 등록 바텀시트 (PC `👬 개인 근태 등록` 과 같은 양식) ════ -->
+<div class="sheet-bg" id="attSheetBg" onclick="if(event.target===this)closeAttSheet()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="attSheetTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="sheet-title is-att" id="attSheetTitle">연차/근태 등록<span>코팅반 공용 근태</span></div>
+      <button class="sheet-close" onclick="closeAttSheet()" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="fm-row">
+        <label class="fm-label" for="attName">이름 <b>*</b></label>
+        <input type="text" class="fm-input" id="attName" maxlength="60" autocomplete="off" placeholder="이름 입력">
+      </div>
+      <div class="fm-row">
+        <label class="fm-label" for="attType">근태유형 <b>*</b></label>
+        <select class="fm-select is-empty" id="attType" onchange="onAttTypeChange()">
+          <option value="">선택</option>
+          <option value="연차">연차</option>
+          <option value="오전반차">오전반차</option>
+          <option value="오후반차">오후반차</option>
+          <option value="시간차">시간차</option>
+          <option value="출근미기찰">출근미기찰</option>
+          <option value="퇴근미기찰">퇴근미기찰</option>
+        </select>
+      </div>
+      <div class="fm-row">
+        <label class="fm-label" for="attStartDate">시작날짜 <b>*</b></label>
+        <input type="date" class="fm-input" id="attStartDate" autocomplete="off" onchange="onAttStartDateChange()">
+      </div>
+      <div class="fm-row is-hidden" id="attEndDateRow">
+        <label class="fm-label" for="attEndDate">종료날짜 <b>*</b></label>
+        <input type="date" class="fm-input" id="attEndDate" autocomplete="off">
+      </div>
+      <div class="fm-row">
+        <label class="fm-label" for="attContent">내용</label>
+        <input type="text" class="fm-input" id="attContent" maxlength="120" autocomplete="off" placeholder="비고 입력">
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn-sheet-cancel" onclick="closeAttSheet()">취소</button>
+      <button class="btn-sheet-submit is-att" id="attSubmitBtn" onclick="submitAtt()">+ 추가</button>
     </div>
   </div>
 </div>
@@ -1066,9 +1142,12 @@ function shiftForDate(dateStr){
 function buildEventsHtml(att, sch){
   let html = '';
   att.forEach(e=>{
+    const s = e.startDate || e.date || '';
+    const en = e.endDate || e.date || '';
+    const range = (s && en && en > s) ? ` <span class="ev-range">${s.slice(5).replace('-','/')}~${en.slice(5).replace('-','/')}</span>` : '';
     html += `<div class="event" style="border-left-color:${ATT_STYLE.c};">`
           + `<span class="ev-cat" style="background:${ATT_STYLE.bg};color:${ATT_STYLE.t};">근태</span>`
-          + `<span>${e.name} · ${e.type}${e.content?' — '+e.content:''}</span></div>`;
+          + `<span>${e.name} · ${e.type}${range}${e.content?' — '+e.content:''}</span></div>`;
   });
   sch.forEach(e=>{
     const st = CAT_STYLE[e.category] || {c:CATEGORY_COLORS[e.category]||'#a78bfa', t:'#6d28d9', bg:'rgba(167,139,250,.18)'};
@@ -1454,9 +1533,163 @@ function submitSch(){
   });
 }
 
+// ════ 연차/근태 추가 (Firebase `코팅반_통합관리/att` 에 안전하게 추가) ════
+// PC 코팅반_통합관리.html `👬 개인 근태 등록` 과 같은 필드·옵션·저장 형식:
+// 이름 → 근태유형(선택) → 시작날짜 → 종료날짜(연차일 때만) → 내용(비고)
+// 저장 객체: {id, name, startDate, endDate, type, content}
+let attSaving = false;
+
+function syncAttTypeStyle(){
+  const sel = document.getElementById('attType');
+  sel.classList.toggle('is-empty', !sel.value);
+}
+
+function toggleAttEndRow(animate){
+  const row = document.getElementById('attEndDateRow');
+  const isLeave = document.getElementById('attType').value === '연차';
+  const wasHidden = row.classList.contains('is-hidden');
+  row.classList.toggle('is-hidden', !isLeave);
+  if(isLeave && wasHidden && animate){
+    row.classList.remove('appear');
+    void row.offsetWidth;
+    row.classList.add('appear');
+  }
+}
+
+function onAttTypeChange(){
+  syncAttTypeStyle();
+  document.getElementById('attType').classList.remove('invalid');
+  const endEl = document.getElementById('attEndDate');
+  const startEl = document.getElementById('attStartDate');
+  // 연차로 바꿈면 종료날짜 기본값을 시작날짜와 맞춰 둔다
+  if(document.getElementById('attType').value === '연차' && (!endEl.value || endEl.value < startEl.value)){
+    endEl.value = startEl.value || getTodayKR();
+  }
+  endEl.classList.remove('invalid');
+  toggleAttEndRow(true);
+}
+
+function onAttStartDateChange(){
+  const startEl = document.getElementById('attStartDate');
+  const endEl = document.getElementById('attEndDate');
+  startEl.classList.remove('invalid');
+  // 종료날짜가 비었거나 시작날짜보다 앞이면 시작날짜로 맞춘다
+  if(!endEl.value || endEl.value < startEl.value) endEl.value = startEl.value;
+  endEl.classList.remove('invalid');
+}
+
+function openAttSheet(){
+  if(attSaving) return;
+  const start = calSelected || getTodayKR();
+  document.getElementById('attName').value = '';
+  const sel = document.getElementById('attType');
+  sel.value = '';
+  syncAttTypeStyle();
+  document.getElementById('attStartDate').value = start;
+  document.getElementById('attEndDate').value = start;
+  document.getElementById('attContent').value = '';
+  toggleAttEndRow(false);
+  clearAttInvalid();
+  document.getElementById('attSheetBg').classList.add('open');
+  document.body.style.overflow = 'hidden';   // 뒤 배경 스크롤 잠금
+}
+
+function closeAttSheet(force){
+  if(attSaving && !force) return;            // 저장 중에는 닫기 무시
+  document.getElementById('attSheetBg').classList.remove('open');
+  document.body.style.overflow = '';
+  const submit = document.getElementById('attSubmitBtn');
+  if(submit) submit.blur();
+}
+
+function clearAttInvalid(){
+  ['attName', 'attType', 'attStartDate', 'attEndDate'].forEach(id=>{
+    document.getElementById(id).classList.remove('invalid');
+  });
+}
+
+function setAttSaving(on){
+  attSaving = on;
+  const btn = document.getElementById('attSubmitBtn');
+  btn.disabled = on;
+  btn.textContent = on ? '등록 중…' : '+ 추가';
+  btn.setAttribute('aria-busy', on ? 'true' : 'false');
+}
+
+function submitAtt(){
+  if(attSaving) return;                       // 중복 클릭 방지
+  clearAttInvalid();
+
+  const name      = (document.getElementById('attName').value || '').trim();
+  const type      = (document.getElementById('attType').value || '').trim();
+  let   startDate = (document.getElementById('attStartDate').value || '').trim();
+  let   endDate   = (document.getElementById('attEndDate').value || '').trim();
+  const content   = (document.getElementById('attContent').value || '').trim();
+
+  // PC와 같은 필수 항목: 이름 · 근태유형 · 시작날짜 (+ 연차는 종료날짜)
+  if(!name){
+    document.getElementById('attName').classList.add('invalid');
+    showToast('이름을 입력해 주세요');
+    document.getElementById('attName').focus();
+    return;
+  }
+  if(!type){
+    document.getElementById('attType').classList.add('invalid');
+    showToast('근태유형을 선택해 주세요');
+    document.getElementById('attType').focus();
+    return;
+  }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(startDate)){
+    document.getElementById('attStartDate').classList.add('invalid');
+    showToast('시작날짜를 선택해 주세요');
+    return;
+  }
+  if(type === '연차' && !/^\d{4}-\d{2}-\d{2}$/.test(endDate)){
+    document.getElementById('attEndDate').classList.add('invalid');
+    showToast('연차는 종료날짜를 선택해 주세요');
+    return;
+  }
+
+  // 연차가 아니면 endDate = startDate, 종료일이 시작일보다 앞이면 보정
+  let finalEndDate = (type === '연차' && endDate) ? endDate : startDate;
+  if(finalEndDate < startDate) finalEndDate = startDate;
+
+  // PC 페이지(`코팅반_통합관리.html`)의 att 구조와 동일
+  const item = { id: Date.now(), name, startDate, endDate: finalEndDate, type, content };
+  setAttSaving(true);
+
+  // sch·tr·notice 는 건드리지 않고 att 경로만 트랜잭션으로 추가한다.
+  fbDB.ref(FB_PATH + '/att').transaction(function(cur){
+    const list = Array.isArray(cur)
+      ? cur.slice()
+      : (cur && typeof cur === 'object' ? Object.values(cur).filter(Boolean) : []);
+    list.push(item);
+    return list;
+  }, function(error, committed, snapshot){
+    setAttSaving(false);
+
+    if(error || !committed){
+      console.error('근태 저장 실패:', error || 'transaction aborted');
+      showToast('근태 등록에 실패했습니다 · 잠시 후 다시 시도해 주세요');
+      return;   // 시트는 열린 채로 두어 재시도할 수 있게 한다
+    }
+
+    // 실시간 리스너가 도착하기 전 깜빡임 방지 (같은 id는 중복 추가하지 않음)
+    if(!attData.some(e => String(e.id) === String(item.id))){
+      attData = attData.concat([item]);
+    }
+    closeAttSheet(true);
+    showToast('근태가 등록되었습니다');
+    jumpToCalDate(startDate);   // 등록한 시작날짜로 달력 이동 + 점 표시 + 일정 패널 즉시 반영
+  });
+}
+
 document.addEventListener('keydown', e=>{
   if(e.key === 'Escape' && document.getElementById('schSheetBg').classList.contains('open')){
     closeSchSheet();
+  }
+  if(e.key === 'Escape' && document.getElementById('attSheetBg').classList.contains('open')){
+    closeAttSheet();
   }
 });
 
